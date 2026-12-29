@@ -16,16 +16,16 @@ AtlasFlow replaces that with one system: real-time presence and occupancy tracki
 
 ## Engineering Highlights
 
-- **Multi-tenant SaaS architecture** with organization-scoped data isolation enforced at the database layer, not just in application code
+- **Multi-tenant SaaS architecture** with an organization-scoped schema and access rules enforced at the database layer
 - **PostgreSQL database design**: a 20-table schema supporting the full operational workflow (presence, occupancy, inspections, case notes, audit logs)
-- **Row-Level Security**: 63 RLS policies enforcing tenant isolation and role-based access across 5 permission tiers (super admin, org admin, director, case manager, ops staff)
+- **Row-Level Security**: 63 RLS policies enforcing role-based access across 5 permission tiers (super admin, org admin, director, case manager, ops staff)
 - **Role-based access control**, enforced by the database rather than trusted to the UI alone
 - **Serverless functions**: 6 edge functions handling authentication, scheduled processing, and backend logic without a standing server
 - **Real-time pub/sub**: live occupancy and presence updates pushed to every connected client instantly, so departments see one shared state instead of reconciling separate records
 - **Scheduled jobs**: automated data retention and 48-hour absence alerting
 - **Authentication & authorization**: HMAC-signed badge authentication for kiosk check-in, layered with role-scoped authorization for staff accounts
 - **Security operations**: rotated all credentials and re-verified RLS and auth configuration after a hosting-provider security incident
-- **Workflow automation**: a compliance inspection engine (weighted scoring, cross-shift discrepancy detection, approve/reject workflow) and automated case-note generation, cutting staff documentation time by 70%
+- **Workflow automation**: a 56-point compliance inspection engine with automated PDF and email reports, weighted staff-compliance scoring, shift reports with discrepancy flags and director approval, and automated case-note generation, cutting staff documentation time by 70%
 - **Operational discipline**: dev/prod environment separation, branch protection on the main branch, isolated per-environment configuration
 
 ## Architecture
@@ -36,7 +36,7 @@ This is a generic representation of the pattern, not the exact production topolo
 
 ## Database & Access Control
 
-Multi-tenant isolation is enforced with PostgreSQL Row-Level Security rather than relying on application-layer checks alone — every query is automatically scoped to the requesting user's organization and role by the database itself. Five permission tiers (super admin → ops staff) map to a defined set of allowed operations per tier, and every access-affecting action is captured in an audit trail.
+Access is enforced with PostgreSQL Row-Level Security rather than application-layer checks alone, using policies based on the requesting user's role and organization. Five permission tiers (super admin → ops staff) map to a defined set of allowed operations per tier, and every access-affecting action is captured in an audit trail.
 
 Concept-level explanation only — actual policy definitions, table names, and schema details are not published. Full write-up in [`docs/database-design.md`](docs/database-design.md).
 
@@ -52,10 +52,10 @@ No secrets, signing keys, tokens, internal endpoints, or bypass logic are descri
 
 ## Impact
 
-- Live in production at one shelter operator with 5 active staff users; rollout to additional staff underway
+- Live in production at one shelter operator with 19+ daily users
 - Reduced staff documentation time by 70% through automation
 - Supports daily operations for a facility serving 32+ families
-- ~13,000 lines of code, 140+ commits, 25+ pages, solo-built and solo-operated
+- ~13,000 lines of code, 150+ commits, 25+ pages, solo-built and solo-operated
 
 ## Screenshots
 
