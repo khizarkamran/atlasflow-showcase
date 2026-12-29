@@ -16,7 +16,7 @@ Authentication & Authorization
         v
 PostgreSQL (Supabase)
         |
-        +---> Row-Level Security     (tenant + role isolation, enforced in-database)
+        +---> Row-Level Security     (role- and organization-based policies, in-database)
         +---> Serverless Functions   (auth flows, scheduled/background processing)
         +---> Realtime Pub/Sub       (live occupancy & presence updates to all clients)
         +---> Scheduled Jobs         (retention purges, absence alerting)
@@ -33,7 +33,7 @@ PostgreSQL (Supabase)
 **Authentication & Authorization.** Verifies identity (staff login, or signed kiosk badge authentication) before any request reaches data. Authorization is then re-checked at the database layer — this layer is not the only gate.
 
 **PostgreSQL (Supabase).** The system of record. All persistent data — presence logs, occupancy state, inspections, case notes, audit trail — lives here, with the four capabilities below layered on top:
-- **Row-Level Security** — every query is automatically scoped by tenant and role at the database engine level, so authorization can't be bypassed by an application-layer bug alone
+- **Row-Level Security** — policies based on the requesting user's role and organization are enforced by the database engine, so authorization doesn't rely on application-layer checks alone
 - **Serverless functions** — stateless functions handle auth verification and other backend logic without a standing server to manage or patch
 - **Realtime pub/sub** — database changes are pushed to connected clients instantly, so every department sees the same live state
 - **Scheduled jobs** — recurring database-level jobs handle retention and time-based alerting without manual intervention
